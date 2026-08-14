@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Audit Trail | ConsentGuard AI{% endblock %}
+{% block content %}
+<section class="hero small">
+  <h1>Audit Trail</h1>
+  <p>Verifiable consent records for regulators, internal audits, and legal evidence.</p>
+</section>
+
+<section class="panel">
+  <div id="audit-list" class="table-wrap"></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  initAuditPage();
+</script>
+{% endblock %}

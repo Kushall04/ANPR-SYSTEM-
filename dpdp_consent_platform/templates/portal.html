@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Consent Portal | ConsentGuard AI{% endblock %}
+{% block content %}
+<section class="hero small">
+  <h1>Customer Consent Portal</h1>
+  <p>Give consent that is free, specific, informed, unconditional, and unambiguous.</p>
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <h3>Grant New Consent</h3>
+    <form id="consent-form" class="form">
+      <label>Customer
+        <select name="customer_id" required>
+          {% for c in customers %}
+          <option value="{{ c.id }}">{{ c.name }} ({{ c.email }})</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>Application / Vendor
+        <select name="app_id" required>
+          {% for a in apps %}
+          <option value="{{ a.id }}">{{ a.name }} — {{ a.category }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>Purpose (Specific)
+        <select name="purpose" id="purpose-select" required>
+          <option>Account Data Sharing</option>
+          <option>Policy Underwriting</option>
+          <option>Order Processing</option>
+          <option>Marketing Communications</option>
+          <option>Third-party Advertising</option>
+          <option>Biometric Attendance</option>
+          <option>Background Verification</option>
+        </select>
+      </label>
+
+      <label>Data Categories
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="data" value="Name" checked> Name</label>
+          <label><input type="checkbox" name="data" value="Email"> Email</label>
+          <label><input type="checkbox" name="data" value="Phone"> Phone</label>
+          <label><input type="checkbox" name="data" value="PAN"> PAN</label>
+          <label><input type="checkbox" name="data" value="Account Number"> Account Number</label>
+          <label><input type="checkbox" name="data" value="Health Data"> Health Data</label>
+          <label><input type="checkbox" name="data" value="Biometric"> Biometric</label>
+          <label><input type="checkbox" name="data" value="Location"> Location</label>
+        </div>
+      </label>
+
+      <label>Retention (days)
+        <input type="number" name="retention_days" value="365" min="1" max="3650">
+      </label>
+
+      <label>Legal Notice
+        <textarea name="legal_notice" id="legal-notice" rows="4" placeholder="AI can generate a simplified notice..."></textarea>
+      </label>
+
+      <div class="actions">
+        <button type="button" class="btn secondary" id="btn-generate-notice">AI Generate Notice</button>
+        <button type="submit" class="btn primary">Give Consent</button>
+      </div>
+    </form>
+    <div id="form-result" class="result-box hidden"></div>
+  </section>
+
+  <section class="panel">
+    <h3>DPDP Principles</h3>
+    <div class="principles">
+      <div class="pill">Free</div>
+      <div class="pill">Specific</div>
+      <div class="pill">Informed</div>
+      <div class="pill">Unconditional</div>
+      <div class="pill">Unambiguous</div>
+      <div class="pill highlight">Easy Withdrawal</div>
+    </div>
+    <h4 class="mt">Demo Tip</h4>
+    <p class="muted">After granting consent, go to <a href="/consents">My Consents</a> and withdraw it. Watch audit logs and event propagation update instantly.</p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  initConsentPortal();
+</script>
+{% endblock %}

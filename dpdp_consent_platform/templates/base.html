@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}DPDP Consent Platform{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">
+      <span class="logo">🛡️</span>
+      <div>
+        <strong>ConsentGuard AI</strong>
+        <small>DPDP Act Compliance Platform</small>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Dashboard</a>
+      <a href="/portal" class="{% if request.url.path == '/portal' %}active{% endif %}">Consent Portal</a>
+      <a href="/consents" class="{% if request.url.path == '/consents' %}active{% endif %}">My Consents</a>
+      <a href="/audit" class="{% if request.url.path == '/audit' %}active{% endif %}">Audit Trail</a>
+      <a href="/ai" class="{% if request.url.path == '/ai' %}active{% endif %}">AI Center</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    DPDP-compliant consent lifecycle • Give • View • Modify • Withdraw
+  </footer>
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

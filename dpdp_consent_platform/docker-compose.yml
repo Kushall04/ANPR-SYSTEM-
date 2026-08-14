@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dpdp_postgres
+    environment:
+      POSTGRES_USER: dpdp_user
+      POSTGRES_PASSWORD: dpdp_pass
+      POSTGRES_DB: dpdp_consent
+    ports:
+      - "5432:5432"
+    volumes:
+      - dpdp_pg_data:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: dpdp_rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: dpdp
+      RABBITMQ_DEFAULT_PASS: dpdp_pass
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+volumes:
+  dpdp_pg_data:

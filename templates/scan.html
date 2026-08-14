@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+{% block title %}Scan Plate{% endblock %}
+{% block page_title %}Scan Number Plate{% endblock %}
+
+{% block extra_css %}
+<style>
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  padding: 60px 40px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: var(--accent);
+  background: rgba(2,132,199,0.05);
+}
+.drop-zone input[type=file] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width:100%;
+  height:100%;
+}
+.drop-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  color: var(--muted);
+}
+.drop-text {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.drop-sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+.drop-preview {
+  margin-top: 20px;
+  display: none;
+}
+.drop-preview img {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  object-fit: contain;
+}
+.video-box {
+  margin-top: 16px;
+}
+video {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="grid-2" style="align-items:start">
+
+  <!-- LEFT SIDE -->
+  <div>
+
+    <!-- Upload Card -->
+    <div class="card">
+      <div class="card-title">Upload Vehicle Image</div>
+
+      <form method="POST" enctype="multipart/form-data" id="scan-form">
+
+        <div class="drop-zone" id="drop-zone">
+
+          <input type="file"
+                 name="image"
+                 id="file-input"
+                 accept=".jpg,.jpeg,.png,.bmp"
+                 required />
+
+          <div class="drop-icon">⊕</div>
+          <div class="drop-text">Drop image here</div>
+          <div class="drop-sub">or click to browse · JPG, PNG, BMP</div>
+
+        </div>
+
+        <div class="drop-preview" id="preview-box">
+          <img id="preview-img" src="" alt="Preview" />
+        </div>
+
+        <div style="margin-top:20px">
+          <button type="submit"
+                  class="btn btn-primary"
+                  style="width:100%;justify-content:center;padding:13px"
+                  id="submit-btn">
+
+            ⊕ &nbsp;Detect Number Plate
+
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+
+
+    <!-- Camera Card -->
+    <div class="card video-box">
+
+      <div class="card-title">Use Camera</div>
+
+      <video id="video" autoplay></video>
+
+      <canvas id="canvas" style="display:none;"></canvas>
+
+      <form id="cameraForm"
+            method="POST"
+            action="/scan"
+            enctype="multipart/form-data">
+
+        <input type="file"
+               id="cameraInput"
+               name="image"
+               hidden>
+
+      </form>
+
+      <div style="margin-top:12px">
+
+        <button type="button" onclick="captureImage()"
+                class="btn btn-primary"
+                style="width:100%">
+
+          📷 Capture & Scan
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- RIGHT SIDE -->
+  <div>
+
+    <div class="card">
+
+      <div class="card-title">Indian Plate Format</div>
+
+      <div style="
+        background:var(--surface2);
+        border:1px solid var(--border);
+        border-radius:6px;
+        padding:16px;
+        text-align:center;
+        margin-bottom:14px">
+
+        <div style="
+          font-family:var(--font-mono);
+          font-size:26px;
+          font-weight:700;
+          color:var(--accent);
+          letter-spacing:4px">
+
+          MH 12 AB 1234
+
+        </div>
+
+        <div style="
+          font-size:11px;
+          color:var(--muted);
+          margin-top:8px;
+          font-family:var(--font-mono)">
+
+          STATE · DISTRICT · SERIES · NUMBER
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+
+<script>
+
+const input = document.getElementById("file-input");
+const preview = document.getElementById("preview-box");
+const previewImg = document.getElementById("preview-img");
+const dropZone = document.getElementById("drop-zone");
+const submitBtn = document.getElementById("submit-btn");
+
+
+// FILE PREVIEW
+input.addEventListener("change", () => {
+  const file = input.files[0];
+  if (file) showPreview(file);
+});
+
+function showPreview(file) {
+  const reader = new FileReader();
+
+  reader.onload = e => {
+    previewImg.src = e.target.result;
+    preview.style.display = "block";
+  };
+
+  reader.readAsDataURL(file);
+}
+
+
+// DRAG DROP
+dropZone.addEventListener("dragover", e => {
+  e.preventDefault();
+  dropZone.classList.add("drag-over");
+});
+
+dropZone.addEventListener("dragleave", () =>
+  dropZone.classList.remove("drag-over")
+);
+
+dropZone.addEventListener("drop", e => {
+
+  e.preventDefault();
+  dropZone.classList.remove("drag-over");
+
+  if (e.dataTransfer.files[0]) {
+
+    input.files = e.dataTransfer.files;
+    showPreview(e.dataTransfer.files[0]);
+
+  }
+
+});
+
+
+// BUTTON LOADING
+document.getElementById("scan-form")
+.addEventListener("submit", () => {
+
+  submitBtn.textContent = "⏳ Processing…";
+  submitBtn.disabled = true;
+
+});
+
+
+// CAMERA ACCESS
+navigator.mediaDevices.getUserMedia({
+  video: {
+    facingMode: { ideal: "environment" },
+    width: { ideal: 1920 },
+    height: { ideal: 1080 }
+  }
+})
+.then(function(stream) {
+
+  const video = document.getElementById("video");
+
+  if (video) {
+    video.srcObject = stream;
+  }
+
+})
+.catch(function(error) {
+
+  console.log("Camera error:", error);
+  alert("Camera access denied or not available.");
+
+});
+
+
+// CAPTURE FUNCTION
+function captureImage() {
+
+  const video = document.getElementById("video");
+  const canvas = document.getElementById("canvas");
+
+  const ctx = canvas.getContext("2d");
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  ctx.drawImage(video, 0, 0);
+
+  canvas.toBlob(function(blob) {
+
+    const file = new File([blob], "capture.jpg", { type: "image/jpeg" });
+
+    const dt = new DataTransfer();
+    dt.items.add(file);
+
+    document.getElementById("cameraInput").files = dt.files;
+
+    document.getElementById("cameraForm").submit();
+
+  }, "image/jpeg", 0.95);
+
+}
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | ConsentGuard AI{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>AI-Powered Consent Management</h1>
+  <p>Centralized consent repository for Banking, Insurance, E-commerce, and HR — built for DPDP Act compliance.</p>
+</section>
+
+<div class="stats-grid">
+  <div class="stat-card"><span>Customers</span><h2>{{ stats.customers }}</h2></div>
+  <div class="stat-card green"><span>Active Consents</span><h2>{{ stats.active_consents }}</h2></div>
+  <div class="stat-card orange"><span>Withdrawn</span><h2>{{ stats.withdrawn }}</h2></div>
+  <div class="stat-card blue"><span>Audit Events</span><h2>{{ stats.audit_logs }}</h2></div>
+  <div class="stat-card"><span>Connected Apps</span><h2>{{ stats.connected_apps }}</h2></div>
+</div>
+
+<section class="panel">
+  <h3>Architecture Flow</h3>
+  <div class="flow">
+    <div>Customer</div><div>→</div>
+    <div>Consent Portal</div><div>→</div>
+    <div>AI Consent Engine</div><div>→</div>
+    <div>Consent DB</div><div>→</div>
+    <div>API Gateway</div><div>→</div>
+    <div>Applications</div>
+  </div>
+  <p class="muted">Withdrawal triggers event engine → all connected apps stop processing immediately.</p>
+</section>
+
+<section class="grid-2">
+  <div class="panel">
+    <h3>Business Use Cases</h3>
+    <ul class="list">
+      <li><strong>Banking:</strong> Share account data with fintech partners</li>
+      <li><strong>Insurance:</strong> Health data for policy underwriting</li>
+      <li><strong>E-commerce:</strong> Order, marketing, and ad consents</li>
+      <li><strong>HR:</strong> Biometric attendance and background checks</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h3>AI Features</h3>
+    <ul class="list">
+      <li>Privacy Notice Generator (EN / HI / MR)</li>
+      <li>AI Risk Engine (expired, excessive, missing consent)</li>
+      <li>Compliance Assistant (natural language queries)</li>
+      <li>Consent Digital Twin with privacy score</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

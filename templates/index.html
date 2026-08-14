@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – Indian ANPR{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block extra_css %}
+<style>
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 22px 24px;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.stat-card.blue::after  { background: var(--accent); }
+.stat-card.green::after { background: var(--green); }
+.stat-card.red::after   { background: var(--red); }
+.stat-card.orange::after{ background: var(--accent2); }
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.stat-value {
+  font-family: var(--font-head);
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-value.blue  { color: var(--accent); }
+.stat-value.green { color: var(--green); }
+.stat-value.red   { color: var(--red); }
+.stat-value.orange{ color: var(--accent2); }
+.stat-sub { font-size: 12px; color: var(--muted); }
+
+.recent-entry { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.recent-entry:last-child { border-bottom: none; }
+.recent-plate {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 110px;
+  letter-spacing: 2px;
+}
+.recent-time { font-size: 12px; color: var(--muted); margin-left: auto; white-space: nowrap; }
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+}
+.empty-state .icon { font-size: 36px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="grid-4" style="margin-bottom:28px">
+  <div class="stat-card blue">
+    <div class="stat-label">Total Scans</div>
+    <div class="stat-value blue">{{ stats.total_scans }}</div>
+    <div class="stat-sub">All time</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">Allowed</div>
+    <div class="stat-value green">{{ stats.allowed }}</div>
+    <div class="stat-sub">Registered vehicles</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-label">Denied</div>
+    <div class="stat-value red">{{ stats.denied }}</div>
+    <div class="stat-sub">Unregistered</div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-label">Registered</div>
+    <div class="stat-value orange">{{ stats.registered }}</div>
+    <div class="stat-sub">In database</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Recent Scans</div>
+    {% if recent %}
+      {% for r in recent %}
+      <div class="recent-entry">
+        <span class="recent-plate">{{ r.plate_number or '——' }}</span>
+        <span class="badge badge-{{ r.status.lower() }}">{{ r.status }}</span>
+        <span class="recent-time">{{ r.scanned_at[:16] }}</span>
+      </div>
+      {% endfor %}
+      <div style="margin-top:16px">
+        <a href="{{ url_for('logs') }}" class="btn btn-ghost btn-sm">View all logs →</a>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">◎</div>
+        <p>No scans yet. <a href="{{ url_for('scan') }}" style="color:var(--accent)">Scan a plate</a></p>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">Quick Actions</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <a href="{{ url_for('scan') }}" class="btn btn-primary" style="justify-content:center;padding:14px">
+        ⊕ &nbsp;Scan Number Plate
+      </a>
+      <a href="{{ url_for('add_vehicle') }}" class="btn btn-ghost" style="justify-content:center;padding:14px">
+        ◈ &nbsp;Register New Vehicle
+      </a>
+      <a href="{{ url_for('vehicles') }}" class="btn btn-ghost" style="justify-content:center;padding:14px">
+        ◉ &nbsp;View Vehicle Database
+      </a>
+      <a href="{{ url_for('logs') }}" class="btn btn-ghost" style="justify-content:center;padding:14px">
+        ≡ &nbsp;View Scan History
+      </a>
+    </div>
+
+    <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border)">
+      <div class="card-title" style="font-size:12px">Access Rate</div>
+      {% if stats.total_scans > 0 %}
+        {% set pct = ((stats.allowed / stats.total_scans) * 100) | round(1) %}
+        <div style="margin-bottom:8px;display:flex;justify-content:space-between;font-size:13px">
+          <span style="color:var(--green)">Allowed {{ pct }}%</span>
+          <span style="color:var(--red)">Denied {{ (100 - pct) | round(1) }}%</span>
+        </div>
+        <div style="background:var(--surface2);border-radius:3px;height:8px;overflow:hidden">
+          <div style="background:var(--green);width:{{ pct }}%;height:100%;border-radius:3px;transition:width 1s"></div>
+        </div>
+      {% else %}
+        <div style="color:var(--muted);font-size:13px">No data yet</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

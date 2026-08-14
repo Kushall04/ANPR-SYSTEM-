@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Vehicles – ANPR{% endblock %}
+{% block page_title %}Vehicle Database{% endblock %}
+{% block extra_css %}
+<style>
+.search-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+.search-bar .form-control { max-width: 320px; }
+.vehicle-type-icon { font-size: 16px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+  <form method="GET" class="search-bar" style="margin:0">
+    <input type="text" name="q" placeholder="Search plate or owner…" class="form-control" value="{{ search }}" />
+    <button type="submit" class="btn btn-ghost">Search</button>
+    {% if search %}<a href="{{ url_for('vehicles') }}" class="btn btn-ghost">✕ Clear</a>{% endif %}
+  </form>
+  <a href="{{ url_for('add_vehicle') }}" class="btn btn-primary">◈ &nbsp;Register Vehicle</a>
+</div>
+
+<div class="card">
+  <div class="card-title">Registered Vehicles ({{ vehicles|length }})</div>
+  <div class="table-wrap">
+    {% if vehicles %}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Plate Number</th>
+          <th>Owner</th>
+          <th>Phone</th>
+          <th>Type</th>
+          <th>Notes</th>
+          <th>Registered</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in vehicles %}
+        <tr>
+          <td style="color:var(--muted);font-family:var(--font-mono);font-size:11px">{{ v.id }}</td>
+          <td><span class="plate-text" style="font-size:15px;letter-spacing:2px">{{ v.plate_number }}</span></td>
+          <td style="font-weight:500">{{ v.owner_name }}</td>
+          <td style="font-family:var(--font-mono);font-size:12px;color:var(--muted)">{{ v.phone or '—' }}</td>
+          <td>
+            <span style="font-size:12px;color:var(--muted)">
+              {% if v.vehicle_type == 'Truck' %}🚛
+              {% elif v.vehicle_type == 'Bike' %}🏍
+              {% elif v.vehicle_type == 'Bus' %}🚌
+              {% elif v.vehicle_type == 'Auto' %}🛺
+              {% else %}🚗{% endif %}
+              {{ v.vehicle_type }}
+            </span>
+          </td>
+          <td style="font-size:12px;color:var(--muted);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ v.notes or '—' }}</td>
+          <td style="font-size:11px;color:var(--muted);font-family:var(--font-mono)">{{ v.created_at[:10] }}</td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <a href="{{ url_for('edit_vehicle', vid=v.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+              <form method="POST" action="{{ url_for('delete_vehicle', vid=v.id) }}" onsubmit="return confirm('Remove {{ v.plate_number }}?')">
+                <button type="submit" class="btn btn-danger btn-sm">Del</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:48px;color:var(--muted)">
+      <div style="font-size:36px;margin-bottom:12px">◈</div>
+      <div style="font-size:15px;margin-bottom:16px">No vehicles registered yet</div>
+      <a href="{{ url_for('add_vehicle') }}" class="btn btn-primary">Register First Vehicle</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

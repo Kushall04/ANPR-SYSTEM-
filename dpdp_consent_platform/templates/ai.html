@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}AI Center | ConsentGuard AI{% endblock %}
+{% block content %}
+<section class="hero small">
+  <h1>AI Consent Center</h1>
+  <p>Privacy notice generator, risk engine, compliance assistant, and Consent Digital Twin.</p>
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <h3>AI Privacy Notice Generator</h3>
+    <textarea id="legal-text" rows="5" placeholder="Paste legal privacy notice text..."></textarea>
+    <div class="toolbar">
+      <select id="notice-language">
+        <option>English</option>
+        <option>Hindi</option>
+        <option>Marathi</option>
+      </select>
+      <button class="btn primary" id="btn-simplify">Simplify Notice</button>
+    </div>
+    <div id="notice-output" class="result-box muted">Simplified notice will appear here.</div>
+  </section>
+
+  <section class="panel">
+    <h3>AI Compliance Assistant</h3>
+    <input id="compliance-question" type="text" placeholder='Try: "Which applications store customer PAN?"'>
+    <button class="btn primary mt" id="btn-ask">Ask Assistant</button>
+    <div id="assistant-output" class="result-box muted">Assistant answer will appear here.</div>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="toolbar">
+    <h3>Consent Digital Twin</h3>
+    <select id="twin-customer">
+      {% for c in customers %}
+      <option value="{{ c.id }}">{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn secondary" id="btn-twin">Generate Twin</button>
+    <button class="btn secondary" id="btn-risks">Run Risk Engine</button>
+    <button class="btn secondary" id="btn-discovery">Data Discovery Scan</button>
+  </div>
+  <div id="twin-output" class="twin-grid"></div>
+  <div id="risk-output" class="cards mt"></div>
+  <div id="discovery-output" class="result-box muted mt"></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  initAIPage();
+</script>
+{% endblock %}

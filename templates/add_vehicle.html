@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Edit{% else %}Register{% endif %} Vehicle{% endblock %}
+{% block page_title %}{% if editing %}Edit Vehicle{% else %}Register Vehicle{% endif %}{% endblock %}
+{% block content %}
+<div style="max-width:600px">
+  <div class="card">
+    <div class="card-title">{% if editing %}Update Vehicle Details{% else %}New Vehicle Registration{% endif %}</div>
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Plate Number *</label>
+        <input type="text"
+               name="plate_number"
+               class="form-control"
+               placeholder="e.g. MH12AB1234"
+               value="{{ vehicle.plate_number if vehicle else request.args.get('plate','') }}"
+               style="font-family:var(--font-mono);font-size:18px;letter-spacing:3px;text-transform:uppercase"
+               required
+               oninput="this.value=this.value.toUpperCase()" />
+        <div style="font-size:11px;color:var(--muted);margin-top:5px;font-family:var(--font-mono)">
+          Format: STATE(2) + DIST(1-2) + SERIES(1-2) + NUM(3-4) &nbsp;·&nbsp; e.g. MH12AB1234
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Owner Name *</label>
+        <input type="text"
+               name="owner_name"
+               class="form-control"
+               placeholder="Full name"
+               value="{{ vehicle.owner_name if vehicle else '' }}"
+               required />
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="text"
+                 name="phone"
+                 class="form-control"
+                 placeholder="+91 98765 43210"
+                 value="{{ vehicle.phone if vehicle else '' }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Vehicle Type</label>
+          <select name="vehicle_type" class="form-control">
+            {% for t in ['Car','Truck','Bike','Bus','Auto','SUV','Van','Other'] %}
+            <option value="{{ t }}" {% if vehicle and vehicle.vehicle_type == t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Notes (optional)</label>
+        <textarea name="notes" class="form-control" placeholder="Any notes about this vehicle…">{{ vehicle.notes if vehicle else '' }}</textarea>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:8px">
+        <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center;padding:12px">
+          {% if editing %}✓ Update Vehicle{% else %}◈ Register Vehicle{% endif %}
+        </button>
+        <a href="{{ url_for('vehicles') }}" class="btn btn-ghost" style="flex:1;justify-content:center;padding:12px">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

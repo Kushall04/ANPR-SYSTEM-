@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}My Consents | ConsentGuard AI{% endblock %}
+{% block content %}
+<section class="hero small">
+  <h1>My Consents</h1>
+  <p>View, manage, and withdraw consent anytime — withdrawal is as easy as giving consent.</p>
+</section>
+
+<section class="panel">
+  <div class="toolbar">
+    <select id="filter-customer">
+      <option value="">All Customers</option>
+    </select>
+    <select id="filter-status">
+      <option value="">All Status</option>
+      <option value="ACTIVE">Active</option>
+      <option value="WITHDRAWN">Withdrawn</option>
+    </select>
+    <button class="btn secondary" id="btn-refresh-consents">Refresh</button>
+  </div>
+  <div id="consents-list" class="cards"></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  initConsentsPage();
+</script>
+{% endblock %}
